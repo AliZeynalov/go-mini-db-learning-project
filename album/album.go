@@ -38,6 +38,29 @@ func AlbumsByArtist(name string) ([]Album, error) {
 	return albums, nil
 }
 
+// get all
+
+func GetAllAlbums() ([]Album, error) {
+	var albums []Album
+	rows, err := db.Query("SELECT ID, Title, Artist, Price FROM album")
+	if err != nil {
+		return nil, fmt.Errorf("all albums: %v", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var alb Album
+		if err := rows.Scan(&alb.ID, &alb.Title, &alb.Artist, &alb.Price); err != nil {
+			return nil, fmt.Errorf("all albums: %v", err)
+		}
+		albums = append(albums, alb)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("all albums: %v", err)
+	}
+	return albums, nil
+}
+
 // albumByID queries for the album with the specified ID.
 func AlbumByID(id int64) (Album, error) {
 	// An album to hold data from the returned row.
